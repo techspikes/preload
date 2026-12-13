@@ -1,4 +1,4 @@
-const functions = new Map()
+const values = new Map()
 
 function validateKey(key) {
   if (typeof key !== 'string' && typeof key !== 'symbol') {
@@ -6,18 +6,14 @@ function validateKey(key) {
   }
 }
 
-export function register(key, fn) {
+export function register(key, value) {
   validateKey(key)
 
-  if (typeof fn !== 'function') {
-    throw new TypeError('The registered value must be a function')
-  }
-
-  if (functions.has(key)) {
+  if (values.has(key)) {
     return false
   }
 
-  functions.set(key, fn)
+  values.set(key, value)
 
   return true
 }
@@ -25,17 +21,21 @@ export function register(key, fn) {
 export function remove(key) {
   validateKey(key)
 
-  return functions.delete(key)
+  return values.delete(key)
 }
 
-export function run(key) {
+export function use(key, options = {}) {
   validateKey(key)
 
-  if (!functions.has(key)) {
-    throw new Error(`No function registered for key ${String(key)}`)
+  if (!values.has(key)) {
+    if (options.optional === true) {
+      return undefined
+    }
+
+    throw new Error(`No value registered for key ${String(key)}`)
   }
 
-  const fn = functions.get(key)
+  const value = values.get(key)
 
-  return fn()
+  return value
 }

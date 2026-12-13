@@ -1,3 +1,3 @@
 import { register } from '@techspikes/preload'
 
-register('database', () => 'development')
+register('database', 'development')

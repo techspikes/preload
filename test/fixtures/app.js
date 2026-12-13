@@ -1,3 +1,3 @@
-import { run } from '@techspikes/preload'
+import { use } from '@techspikes/preload'
 
-console.log(await run('database'))
+console.log(await use('database'))
