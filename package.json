@@ -1,7 +1,7 @@
 {
   "name": "@techspikes/preload",
-  "version": "0.1.0",
-  "description": "A Node.js library for separating environment-specific behavior from application code using preloaded modules",
+  "version": "0.2.0",
+  "description": "A tiny, type-safe registry that allows libraries to consume externally provided implementation through Node.js preloading",
   "author": "knzbr <87257088+knzbr@users.noreply.github.com>",
   "license": "MIT",
   "type": "module",

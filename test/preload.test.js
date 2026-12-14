@@ -55,7 +55,7 @@ test('returns the registered object without copying it', () => {
   const key = Symbol('object')
   const value = { count: 0 }
 
-  assert.equal(register(key, value), true)
+  assert.equal(register(key, value), undefined)
   assert.equal(use(key), value)
   use(key).count++
   assert.equal(use(key).count, 1)
@@ -93,9 +93,10 @@ test('returns the registered promise and preserves rejection', async() => {
 test('distinguishes a registered undefined value from an unregistered key', () => {
   const key = Symbol('undefined')
 
-  assert.equal(register(key, undefined), true)
+  assert.equal(register(key, undefined), undefined)
   assert.equal(use(key), undefined)
-  assert.equal(register(key, 'replacement'), false)
+  assert.throws(() => register(key, 'replacement'), /already registered.*Symbol\(undefined\)/)
+  assert.equal(use(key), undefined)
   assert.equal(remove(key), true)
   assert.throws(() => use(key), /No value registered/)
 })
@@ -103,10 +104,10 @@ test('distinguishes a registered undefined value from an unregistered key', () =
 test('accepts primitive and null values', () => {
   const key = Symbol('null')
 
-  assert.equal(register(key, null), true)
+  assert.equal(register(key, null), undefined)
   assert.equal(use(key), null)
   assert.equal(remove(key), true)
-  assert.equal(register(key, 0), true)
+  assert.equal(register(key, 0), undefined)
   assert.equal(use(key), 0)
 })
 
@@ -130,17 +131,26 @@ test('allows string keys to be removed and registered again', () => {
 
   assert.equal(remove(key), true)
   assert.equal(remove(key), false)
-  assert.equal(register(key, 'replacement'), true)
+  assert.equal(register(key, 'replacement'), undefined)
   assert.equal(use(key), 'replacement')
   assert.equal(remove(key), true)
 })
 
-test('reports duplicates and keeps the first value', () => {
+test('throws on duplicate symbol keys and keeps the first value', () => {
   const key = Symbol('duplicate')
 
-  assert.equal(register(key, 'first'), true)
-  assert.equal(register(key, 'second'), false)
+  assert.equal(register(key, 'first'), undefined)
+  assert.throws(() => register(key, 'second'), /already registered.*Symbol\(duplicate\)/)
   assert.equal(use(key), 'first')
+})
+
+test('throws on duplicate string keys and keeps the first value', () => {
+  const key = 'duplicate'
+
+  assert.equal(register(key, 'first'), undefined)
+  assert.throws(() => register(key, 'second'), /already registered.*duplicate/)
+  assert.equal(use(key), 'first')
+  assert.equal(remove(key), true)
 })
 
 test('validates keys and requires a registered value', () => {
@@ -174,7 +184,7 @@ test('removes a registration and allows a replacement', () => {
   assert.equal(remove(key), false)
   assert.throws(() => use(key), /No value registered/)
   assert.equal(use(otherKey), 'other')
-  assert.equal(register(key, 'replacement'), true)
+  assert.equal(register(key, 'replacement'), undefined)
   assert.equal(use(key), 'replacement')
 })
 
@@ -188,11 +198,12 @@ test('a selected preload supplies the application dependency', () => {
   assert.equal(production.stdout.trim(), 'production')
 })
 
-test('a duplicate preload leaves startup running with the first registration', () => {
+test('a duplicate preload fails before the application starts', () => {
   const result = runApp('development.js', 'production.js')
 
-  assert.equal(result.status, 0, result.stderr)
-  assert.equal(result.stdout.trim(), 'development')
+  assert.notEqual(result.status, 0)
+  assert.equal(result.stdout, '')
+  assert.match(result.stderr, /already registered.*database/)
 })
 
 test('waits for top-level await in the preload before starting the application', () => {

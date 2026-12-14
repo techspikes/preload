@@ -15,11 +15,11 @@ declare module '@techspikes/preload' {
 }
 
 test('register checks keys and value types', () => {
-  expect(register('database', { query: () => 1 })).type.toBe<boolean>()
-  expect(register('async', Promise.resolve(1))).type.toBe<boolean>()
-  expect(register('factory', async() => 1)).type.toBe<boolean>()
-  expect(register('undefined', undefined)).type.toBe<boolean>()
-  expect(register(serviceKey, 'ready')).type.toBe<boolean>()
+  expect(register('database', { query: () => 1 })).type.toBe<void>()
+  expect(register('async', Promise.resolve(1))).type.toBe<void>()
+  expect(register('factory', async() => 1)).type.toBe<void>()
+  expect(register('undefined', undefined)).type.toBe<void>()
+  expect(register(serviceKey, 'ready')).type.toBe<void>()
   expect(register).type.not.toBeCallableWith('database', () => 123)
   expect(register).type.not.toBeCallableWith('database', 123)
   expect(register).type.not.toBeCallableWith('async', 1)

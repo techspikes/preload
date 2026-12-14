@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-14
+
 ### Added
 
 - Allow `use` to return `undefined` for an unregistered key with `optional: true`.
@@ -9,6 +11,7 @@
 
 ### Changed
 
+- Make `register` return no value on success and throw an error on duplicate registration (breaking change).
 - Register values directly and return them unchanged from `use`.
 
 ## [0.1.0] - 2026-12-13

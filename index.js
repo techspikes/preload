@@ -10,12 +10,10 @@ export function register(key, value) {
   validateKey(key)
 
   if (values.has(key)) {
-    return false
+    throw new Error(`A value is already registered for key ${String(key)}`)
   }
 
   values.set(key, value)
-
-  return true
 }
 
 export function remove(key) {
